@@ -80,6 +80,8 @@ label { display: grid; gap: .3rem; font-size: .9rem; font-weight: 500; }
 .status-paid, .status-packed, .status-shipped { background: var(--warn-soft); color: var(--warn); }
 .status-delivered { background: var(--ok-soft); color: var(--ok); }
 .status-cancelled, .status-refunded { background: var(--bad-soft); color: var(--bad); }
+.acct-active { background: var(--ok-soft); color: var(--ok); }
+.acct-locked { background: var(--bad-soft); color: var(--bad); }
 .inactive { opacity: .55; }
 
 .pager { display: flex; gap: .75rem; align-items: center; justify-content: center; margin-top: 1.5rem; }

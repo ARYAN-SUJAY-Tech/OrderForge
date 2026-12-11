@@ -50,6 +50,7 @@ Notation:
 | `GET/POST /api/admin/products`, `PUT/DELETE /api/admin/products/{id}` | A | yes for writes | SKU `[A-Z0-9-]` 1–32; name 1–120; description at most 2000; price 0 – 10¹⁰ paise; reorder level 0 – 10⁶; updates accept only a whitelist of fields | Soft delete; audited |
 | `POST /api/admin/products/{id}/stock` | A | yes | `delta` non-zero, at most ±10⁶; `reason` restock or adjust | Can never go below zero; shared memory stays exact; audited |
 | `GET /api/admin/orders`, `POST /api/admin/orders/{id}/status` | A | yes for writes | Status from the enum; note at most 200 | State machine: only the gateway can mark an order paid; audited |
+| `GET /api/admin/customers`, `/api/admin/customers/{id}`, `POST …/{id}/unlock` | A | yes for unlock | Search at most 64 characters with LIKE escaping; numeric id; page size at most 100 | Read-only apart from unlock; password hashes are never returned; admin accounts are not listed (404); unlock audited |
 | `GET /api/admin/system`, `/api/admin/reports` | A | – | `days` 1–366 | Read-only |
 | `GET /api/admin/reports/export` | A | – | `name` must be one of 4 fixed names | `O_NOFOLLOW`; 1 MiB cap; no part of the request reaches `open()` |
 | `GET /api/metrics` | 127.0.0.1 or ::1 only | – | – | Read-only shared-memory mapping; never touches the core |

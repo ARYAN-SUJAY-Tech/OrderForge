@@ -39,7 +39,7 @@ Every error has the same shape:
 
 | Status | `code` | Meaning |
 |---|---|---|
-| 400 | `bad_request`, `invalid_<field>` (for example `invalid_price`), `weak_password`, `cart_empty`, `invalid_payment_method` | The request is malformed or a field is out of range |
+| 400 | `bad_request`, `bad_query`, `invalid_<field>` (for example `invalid_price`), `weak_password`, `cart_empty`, `invalid_payment_method` | The request is malformed or a field is out of range |
 | 401 | `unauthenticated`, `invalid_credentials` | Not logged in, or wrong email or password |
 | 403 | `csrf` | `X-CSRF-Token` missing or wrong |
 | 403 | `forbidden` | The endpoint needs an admin |
@@ -83,6 +83,9 @@ Every error has the same shape:
 | POST | `/api/admin/products/{id}/stock` | admin | Restock or adjust stock |
 | GET | `/api/admin/orders` | admin | Every order, filterable by status |
 | POST | `/api/admin/orders/{id}/status` | admin | Move an order: packed, shipped, delivered, refunded, cancelled |
+| GET | `/api/admin/customers` | admin | Customers with order count, spending and lock state |
+| GET | `/api/admin/customers/{id}` | admin | One customer and their order history |
+| POST | `/api/admin/customers/{id}/unlock` | admin | Clear a login lockout |
 | GET | `/api/admin/system` | admin | Live engine figures |
 | GET | `/api/admin/reports` | admin | Sales reports |
 | GET | `/api/admin/reports/export` | admin | One of of-report's CSV files |
@@ -383,6 +386,34 @@ The same order sent straight to `delivered`:
 ```json
 {"error":{"code":"invalid_transition","message":"an order cannot go from packed to delivered"}}
 ```
+
+### Customers
+
+`GET /api/admin/customers` takes:
+- `q`: matches name or email, at most 64 characters;
+- `page`;
+- `per_page`: default 25, at most 100.
+
+Only customer accounts are listed, newest first. `spent_paise` counts paid, packed,
+shipped and delivered orders, the same rule as the revenue report.
+
+```sh
+curl -s -b admin.jar "$API/admin/customers?q=alice"
+```
+
+```json
+{"customers":[{"id":2,"email":"alice@example.com","name":"Alice Sharma","created_at":"2026-12-11T14:00:17Z",
+  "orders":5,"paid_orders":2,"spent_paise":539600,"last_order_at":"2026-12-11T14:00:26Z",
+  "locked":false,"locked_until":null,"failed_logins":0}],
+ "page":1,"per_page":25,"total":1}
+```
+
+`GET /api/admin/customers/{id}` returns `{"customer": {…same fields…}, "orders": [{id,
+status, total_paise, created_at, units}, …]}`, with the latest 50 orders. An id that is
+not a customer (an admin, or no such user) answers 404.
+
+`POST /api/admin/customers/{id}/unlock` clears `failed_logins` and `locked_until`. It
+answers like the `GET`, and is recorded in `audit_log`.
 
 ### GET /api/admin/system
 

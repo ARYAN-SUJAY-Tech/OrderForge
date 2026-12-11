@@ -5,7 +5,8 @@
 
 1. Through the API, it creates demo activity as the seeded accounts (alice, bob, admin):
    orders in every state (delivered, shipped, packed, paid, refunded, cancelled and one
-   still waiting for the gateway) and a cart with two items.
+   still waiting for the gateway), a cart with two items, and bob's account locked by
+   five wrong passwords just before the Customers screenshot (so it shows a lockout).
 2. It opens each page in headless Firefox, logged in as the right account, and saves a
    PNG.
 
@@ -232,6 +233,24 @@ def main():
         b.go(base + "/admin/reports.html")
         b.settle("document.querySelector('#kpis *') && document.querySelector('#health *')")
         b.shot(out("12-admin-reports.png"))
+
+        # Lock bob just before the shot: a lockout lasts only 30 s.
+        for _ in range(5):  # five wrong passwords lock bob's account
+            req = urllib.request.Request(base + "/api/auth/login", method="POST",
+                                         data=json.dumps({"email": BOB[0], "password": "wrong-pass"}).encode(),
+                                         headers={"Content-Type": "application/json"})
+            try:
+                urllib.request.urlopen(req, timeout=30)
+            except urllib.error.HTTPError:
+                pass
+        b.go(base + "/admin/customers.html")
+        b.settle("document.querySelectorAll('#rows tr td').length > 1")
+        b.shot(out("13-admin-customers.png"), full=False)
+
+        alice_id = admin.call("GET", "/admin/customers?q=" + ALICE[0])["customers"][0]["id"]
+        b.go(base + "/admin/customers.html?id=%d" % alice_id)
+        b.settle("document.querySelector('#detail table')")
+        b.shot(out("14-admin-customer.png"))
     finally:
         b.close()
 

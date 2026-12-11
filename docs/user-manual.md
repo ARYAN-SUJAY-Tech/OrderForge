@@ -129,7 +129,7 @@ Every change is recorded in the audit log and the stock ledger.
 
 ![The catalogue, with stock adjustment and edit/delete on every row](screenshots/09-admin-catalogue.png)
 
-The admin pages have three tabs: **Products**, **Orders** and **Reports & health**.
+The admin pages have four tabs: **Products**, **Orders**, **Customers** and **Reports & health**.
 
 ### Orders (Admin → Orders)
 
@@ -152,6 +152,30 @@ Each row shows only the moves allowed from its current state:
 ![The order board](screenshots/10-admin-orders.png)
 
 ![A paid order, seen by an administrator](screenshots/11-admin-order.png)
+
+### Customers (Admin → Customers)
+
+Lists every customer account, newest first, 25 per page. Search by name or email.
+
+| Column | Meaning |
+|---|---|
+| Joined | When the account was created |
+| Orders | Every order the customer has placed, whatever its state |
+| Spent | Paid, packed, shipped and delivered orders only (the same rule as the revenue report) |
+| Last order | When the latest order was placed |
+| Account | **Active**, or **Locked** after five wrong passwords in a row |
+
+![The customer list](screenshots/13-admin-customers.png)
+
+**View** opens one customer:
+- order count, paid orders, total spent and last order;
+- account details;
+- their orders, newest first, each linking to its full page.
+
+If the account is locked, **Unlock account** clears the lock at once, so the customer
+can log in again without waiting. Unlocking is recorded in the audit log.
+
+![One customer's page](screenshots/14-admin-customer.png)
 
 ### Reports & health (Admin → Reports & health)
 

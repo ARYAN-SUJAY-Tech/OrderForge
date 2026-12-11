@@ -166,7 +166,7 @@ const OF = (() => {
   // Secondary navigation shared by the admin pages.
   function adminNav(active) {
     const items = [['/admin/', 'Products', 'products'], ['/admin/orders.html', 'Orders', 'orders'],
-      ['/admin/reports.html', 'Reports & health', 'reports']];
+      ['/admin/customers.html', 'Customers', 'customers'], ['/admin/reports.html', 'Reports & health', 'reports']];
     return el('nav', { class: 'subnav' }, items.map(([href, label, key]) =>
       el('a', { href, class: key === active ? 'active' : null }, label)));
   }

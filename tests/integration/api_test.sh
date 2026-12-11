@@ -201,6 +201,30 @@ check "account locked after 5 failures (even with the right password)" is "$STAT
 req mallory POST /auth/login '{"email":"nobody@example.com","password":"whatever1"}'
 check "unknown email gives the same 401" is "$STATUS $(json 'd["error"]["code"]')" "401 invalid_credentials"
 
+# ---------------------------------------------------------------- customers (admin)
+echo "customers (admin)"
+req admin GET "/admin/customers?q=carol$RUN_ID"
+check "admin finds the customer by email" is "$STATUS $(json 'd["total"]')" "200 1"
+CAROL_ID=$(json 'd["customers"][0]["id"]')
+check "list shows the lockout" is "$(json 'd["customers"][0]["locked"]')" "True"
+req admin GET "/admin/customers/$CAROL_ID"
+check "customer detail: no orders yet" is "$STATUS $(json 'd["customer"]["orders"]') $(json 'd["orders"]')" "200 0 []"
+req admin GET "/admin/customers?q=$EMAIL"
+req admin GET "/admin/customers/$(json 'd["customers"][0]["id"]')"
+check "customer detail lists their order" is "$(json 'd["customer"]["orders"]') $(json 'd["orders"][0]["id"]')" "1 $ORDER"
+req admin GET "/admin/customers?q=%25"
+check "LIKE wildcards are escaped in customer search" is "$(json 'd["total"]')" "0"
+req admin GET /admin/customers/1
+check "an admin account is not a customer (404)" is "$STATUS" "404"
+req admin GET /admin/customers/999999
+check "unknown customer is 404" is "$STATUS" "404"
+req carol GET /admin/customers
+check "customers cannot list customers" is "$STATUS" "403"
+req admin POST "/admin/customers/$CAROL_ID/unlock"
+check "admin unlocks the account" is "$STATUS $(json 'd["customer"]["locked"]')" "200 False"
+req mallory POST /auth/login "{\"email\":\"carol$RUN_ID@example.com\",\"password\":\"carolpass1\"}"
+check "unlocked customer can log in again" is "$STATUS" "200"
+
 req alice POST /auth/logout
 check "logout" is "$STATUS" "200"
 req alice GET /me

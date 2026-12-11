@@ -765,7 +765,7 @@ raw CSVs and charts in [benchmarks/](benchmarks/). The results that change this 
 | Layer | What runs | Result |
 |---|---|---|
 | Unit | `make test`: 12 programs (phase 5 adds the **rate limiter**: burst, refill, fail-open, exactness across 8 threads and 6 processes) covering config, logger, CRC32, JSON, buffer and parsing, **protocol** (round trip, caps, every truncation), **queue** (FIFO, backpressure, 4×4 threads), **stock** (layout, probing, reserve_all rollback, 16 threads on one hot SKU, 8 processes through named shm), **order state machine** (all 64 edges, actors, final states), **payment messages** (every-byte tampering, forgery, wrong key, replay window and nonce ring), and **WAL** (encoding, every-byte corruption, torn tail truncated, group commit with 8 threads, compaction keeping exactly the in-flight reservations) | Passes in debug, asan, ubsan, tsan and release |
-| Integration | `tests/integration/api_test.sh`: 56 checks through Apache → of-api → of-core | 56/56 |
+| Integration | `tests/integration/api_test.sh`: 66 checks through Apache → of-api → of-core, including the admin customer pages (search, detail, lockout and unlock, access control) | 66/66 |
 | Payments and orders | `tests/integration/payment_test.sh` with `conf/test.conf` (4 s TTL): 56 checks | 56/56 |
 | Concurrency | `of-bench oversell` / `scripts/oversell-experiment.sh` | Gate 2 table above |
 | Lifecycle | Restart of-core under a running of-api; SIGTERM drain; core down gives 503 | of-api reconnects by itself; clean drain; shared memory and socket removed |

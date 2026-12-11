@@ -85,6 +85,8 @@ Browser → Apache → of-api (pre-forked FastCGI) → Unix socket, binary frame
   - Checkout is idempotent via the `Idempotency-Key` header.
 - **of-report**: periodic sales aggregation and CSV files, each written atomically with
   `fsync` and `rename()`; feeds the admin dashboard.
+- **Admin console:** products and stock, the order board, customers (orders, spending,
+  lockouts, with an unlock), and reports with live system health.
 - **Crash recovery:**
   - The shared-memory stock table survives a `kill -9` of of-core.
   - A write-ahead log, with group commit and CRC-checked records, records every

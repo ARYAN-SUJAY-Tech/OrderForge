@@ -143,6 +143,12 @@ void h_admin_product_delete(ctx_t *c);
 void h_admin_stock(ctx_t *c);
 void h_admin_orders(ctx_t *c);
 void h_admin_system(ctx_t *c);
+void h_admin_customers(ctx_t *c);
+void h_admin_customer_get(ctx_t *c);
+void h_admin_customer_unlock(ctx_t *c);
+
+/* "%term%" with LIKE's %, _ and \ escaped; -1 if it does not fit (catalog.c). */
+int like_pattern(const char *term, char *out, size_t outlen);
 
 /* Shared-memory metrics helper: no-op when the store has no stock table. */
 #define STORE_METRIC_ADD(s, field, n)                                                    \

@@ -11,7 +11,7 @@
 #define SEARCH_MAX 64
 
 /* Build a LIKE pattern "%term%" with %, _ and \ in the user's term escaped. */
-static int like_pattern(const char *term, char *out, size_t outlen)
+int like_pattern(const char *term, char *out, size_t outlen)
 {
     size_t o = 0;
     out[o++] = '%';

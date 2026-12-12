@@ -46,20 +46,19 @@
   showStock();
   root.replaceChildren(
     el('div', { class: 'detail' },
-      el('div', { class: 'card product' }, OF.productArt(p, true)),
+      OF.productArt(p),
       el('div', { class: 'detail-info' },
-        el('span', { class: 'cat' }, p.category),
+        el('span', { class: 'muted' }, p.category),
         el('h1', {}, p.name),
-        el('p', { class: 'muted mono' }, 'SKU ' + p.sku),
+        el('span', { class: 'muted mono' }, p.sku),
         el('div', { class: 'price' }, money(p.price_paise)),
         badgeSlot,
         el('p', { class: 'description' }, p.description),
-        el('div', { class: 'qty-row' }, qty, add, el('a', { href: '/cart.html' }, 'View cart')),
+        el('div', { class: 'qty-row' }, qty, add),
         liveNote,
-        el('ul', { class: 'assurances' },
-          el('li', {}, 'Stock is reserved the moment you place the order'),
-          el('li', {}, 'Unpaid orders release their stock automatically'),
-          el('li', {}, 'Cancel before packing for a full refund')))));
+        el('ul', { class: 'assurances' }, ['Your items are held the moment you place the order.',
+          'If payment does not go through, nothing is charged.',
+          'Cancel any time before packing for a full refund.'].map((t) => el('li', {}, OF.icon('check'), t))))));
 
   // Live stock: every 3 s while the page is visible.
   setInterval(async () => {

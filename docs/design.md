@@ -74,7 +74,13 @@ Every page calls the JSON API under `/api/`.
   stock cells, so they never interrupt typing, and they pause while the tab is hidden.
 - **Safe by construction:** all text goes in through `textContent`, never as HTML, and
   the Content-Security-Policy that Apache sends blocks inline scripts and styles and
-  anything loaded from other sites. Category pictures are SVG files in the repository.
+  anything loaded from other sites. So the product illustrations (SVG) and the two fonts
+  (Bricolage Grotesque and Figtree, SIL Open Font License, licences alongside) are served
+  from `web/assets/`.
+- **Light and dark themes:** every colour is a CSS variable, and `data-theme` on the page
+  selects the set. `theme.js` runs in `<head>` before the first paint, so the page never
+  flashes in the wrong theme. It follows the device until the visitor chooses, keeps the
+  choice in `localStorage`, and updates other open tabs.
 
 ### Why these IPC mechanisms
 

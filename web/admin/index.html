@@ -4,15 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OrderForge – Admin · Products</title>
+  <script src="/assets/theme.js"></script>
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
   <header id="site-header"></header>
   <main>
-    <h1>Admin · Products</h1>
+    <div class="title-row">
+      <h1>Products</h1>
+      <button class="btn" type="button" id="add-product">Add product</button>
+    </div>
+    <div class="toolbar">
+      <label><input type="checkbox" id="low-only"> Show only low-stock products</label>
+    </div>
 
-    <section class="card">
+    <dialog id="editor-dialog" aria-labelledby="editor-title">
       <h2 id="editor-title">Add a product</h2>
       <form id="editor" class="form-grid two">
         <label>SKU <input name="sku" required maxlength="32" pattern="[A-Z0-9\-]+" placeholder="ELE-010"></label>
@@ -22,24 +29,20 @@
         <label id="stock-field">Opening stock <input name="stock" type="number" min="0" value="0"></label>
         <label>Reorder level <input name="reorder_level" type="number" min="0" value="10"></label>
         <label class="full">Description <textarea name="description" rows="3" maxlength="2000"></textarea></label>
-        <p class="error full" id="editor-error"></p>
+        <p class="error full" id="editor-error" role="alert"></p>
         <div class="actions full">
           <button class="btn" type="submit" id="editor-submit">Add product</button>
-          <button class="btn btn-ghost" type="button" id="editor-cancel" hidden>Cancel edit</button>
+          <button class="btn btn-ghost" type="button" id="editor-cancel">Cancel</button>
         </div>
       </form>
-    </section>
+    </dialog>
 
-    <h2>Catalogue</h2>
-    <div class="toolbar">
-      <label class="muted"><span><input type="checkbox" id="low-only"> Show only low-stock products</span></label>
-    </div>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>ID</th><th>SKU</th><th>Name</th><th>Category</th><th class="num">Price</th>
-            <th class="num">Stock</th><th>Adjust stock</th><th>Actions</th>
+            <th>Product</th><th>Category</th><th class="num">Price</th>
+            <th class="num">Stock</th><th>Change stock</th><th></th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>

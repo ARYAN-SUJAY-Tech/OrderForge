@@ -85,8 +85,9 @@ Browser → Apache → of-api (pre-forked FastCGI) → Unix socket, binary frame
   - Checkout is idempotent via the `Idempotency-Key` header.
 - **of-report**: periodic sales aggregation and CSV files, each written atomically with
   `fsync` and `rename()`; feeds the admin dashboard.
-- **Storefront:** category pictures and shortcuts, live stock that updates as others buy,
-  an order progress bar with a full timeline, and layouts for phones.
+- **Storefront:** an illustration for every product, live stock that updates as others
+  buy, an order progress bar with a full timeline, light and dark themes, and layouts for
+  phones.
 - **Admin console:** products and stock, the order board, customers (orders, spending,
   lockouts, with an unlock), and reports on sales, revenue and inventory levels, with
   live system health.

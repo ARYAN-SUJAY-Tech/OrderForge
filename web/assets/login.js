@@ -25,6 +25,16 @@
     });
   }
 
+  // Two tabs, one form at a time.
+  function show(which) {
+    for (const t of ['login', 'register']) {
+      document.getElementById(`tab-${t}`).setAttribute('aria-selected', String(t === which));
+      document.getElementById(`${t}-form`).hidden = t !== which;
+    }
+    document.getElementById('auth-title').textContent = which === 'login' ? 'Log in' : 'Create an account';
+  }
+  for (const t of ['login', 'register']) document.getElementById(`tab-${t}`).addEventListener('click', () => show(t));
+
   wire('login-form', 'login-error', '/auth/login', ['email']);
   wire('register-form', 'register-error', '/auth/register', ['name', 'email']);
 })();

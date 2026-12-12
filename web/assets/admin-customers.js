@@ -64,10 +64,10 @@
       return;
     }
     const c = data.customer;
-    document.getElementById('title').textContent = `Admin · ${c.name}`;
+    document.getElementById('title').textContent = c.name;
     document.title = `OrderForge – Admin · ${c.name}`;
 
-    const kpi = (label, value) => el('div', { class: 'card kpi' }, el('div', { class: 'muted' }, label), el('div', { class: 'kpi-value' }, value));
+    const kpi = (label, value) => el('div', { class: 'kpi' }, el('div', { class: 'muted' }, label), el('div', { class: 'kpi-value' }, value));
     const account = el('div', { class: 'card' },
       el('h2', {}, 'Account'),
       el('p', {}, el('span', { class: 'muted' }, 'Email: '), c.email),
@@ -98,8 +98,10 @@
       el('tbody', {}, ...(orderRows.length ? orderRows
         : [el('tr', {}, el('td', { colspan: 5, class: 'empty' }, 'No orders yet.'))]))));
 
+    if (!document.querySelector('.crumbs')) {
+      document.getElementById('title').before(el('p', { class: 'crumbs' }, el('a', { href: '/admin/customers.html' }, '← All customers')));
+    }
     box.replaceChildren(
-      el('p', {}, el('a', { href: '/admin/customers.html' }, '← All customers')),
       el('div', { class: 'kpis' },
         kpi('Orders', String(c.orders)),
         kpi('Paid orders', String(c.paid_orders)),

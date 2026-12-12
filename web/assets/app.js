@@ -76,15 +76,40 @@ const OF = (() => {
     return el('span', { class: 'badge stock-ok' }, 'In stock');
   }
 
-  // Product artwork: the category's illustration on one of six colour tones chosen by
-  // product id, so neighbouring cards differ. Classes only: the site's CSP forbids
-  // inline styles.
-  const ART = { electronics: 'electronics', books: 'books', clothing: 'clothing',
-    home: 'home', sports: 'sports' };
-  function productArt(p, big) {
-    const key = ART[String(p.category || '').toLowerCase().split(/[^a-z]/)[0]] || 'default';
-    return el('div', { class: `thumb tone-${Math.abs(p.id || 0) % 6}${big ? ' thumb-big' : ''}` },
-      el('img', { src: `/assets/img/cat-${key}.svg`, alt: '', width: 96, height: 96 }));
+  // Line icons, built as SVG nodes (no markup strings anywhere).
+  const ICONS = {
+    search: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5',
+    sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M19 5l-1.400 1.400M6.400 17.600L5 19',
+    moon: 'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z',
+    check: 'M5 12.500l4.500 4.500L19 7.500',
+  };
+  function icon(name) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', ICONS[name]);
+    svg.append(path);
+    return svg;
+  }
+
+  // Product artwork. The seeded catalogue has an illustration per SKU; anything an admin
+  // adds later gets its category's picture. Cart and order lines carry no category, so
+  // the SKU prefix stands in for it. Classes only: the CSP forbids inline styles.
+  const DRAWN = new Set(('HOT-001 ELE-002 ELE-003 ELE-004 ELE-005 ELE-006 BOO-001 BOO-002 BOO-003 BOO-004 BOO-005 '
+    + 'CLO-001 CLO-002 CLO-003 CLO-004 HOM-001 HOM-002 HOM-003 HOM-004 SPO-001 SPO-002 SPO-003 SPO-004 SPO-005').split(' '));
+  const CATEGORIES = ['electronics', 'books', 'clothing', 'home', 'sports'];
+  const PREFIX = { HOT: 'electronics', ELE: 'electronics', BOO: 'books', CLO: 'clothing', HOM: 'home', SPO: 'sports' };
+  function productArt(p, small) {
+    const sku = String(p.sku || '');
+    const word = String(p.category || '').toLowerCase().split(/[^a-z]/)[0];
+    const cat = CATEGORIES.includes(word) ? word : PREFIX[sku.slice(0, 3)];
+    const drawn = DRAWN.has(sku);
+    return el('div', { class: `art ${drawn ? 'art-' + PREFIX[sku.slice(0, 3)] : 'art-generic'}${small ? ' art-sm' : ''}` },
+      el('img', { src: drawn ? `/assets/img/products/${sku}.svg` : `/assets/img/cat-${cat || 'default'}.svg`,
+        alt: '', width: 200, height: 160 }));
   }
 
   // The order's progress along the normal path, for the tracking page.
@@ -92,15 +117,17 @@ const OF = (() => {
     ['packed', 'Packed'], ['shipped', 'Shipped'], ['delivered', 'Delivered']];
   function orderSteps(status) {
     if (status === 'cancelled' || status === 'refunded') {
-      return el('div', { class: 'steps-ended' }, statusBadge(status),
+      return el('div', { class: 'steps-ended' },
         el('span', { class: 'muted' }, status === 'cancelled'
-          ? 'This order was cancelled and its stock returned. Nothing was charged.'
-          : 'This order was refunded and its stock returned.'));
+          ? 'This order was cancelled and its items went back on sale. Nothing was charged.'
+          : 'This order was refunded and its items went back on sale.'));
     }
     const at = STEPS.findIndex(([k]) => k === status);
-    return el('ol', { class: 'steps', 'aria-label': 'Order progress' }, STEPS.map(([, label], i) =>
-      el('li', { class: i < at || status === 'delivered' ? 'done' : i === at ? 'now' : null,
-        'aria-current': i === at ? 'step' : null }, el('span', { class: 'dot' }), label)));
+    return el('ol', { class: 'steps', 'aria-label': 'Order progress' }, STEPS.map(([, label], i) => {
+      const done = i < at || status === 'delivered';
+      return el('li', { class: done ? 'done' : i === at ? 'now' : null, 'aria-current': i === at ? 'step' : null },
+        el('span', { class: 'dot' }, done ? icon('check') : null), label);
+    }));
   }
 
   let toastTimer;
@@ -162,28 +189,44 @@ const OF = (() => {
     const link = (href, label, key) =>
       el('a', { href, class: active === key ? 'active' : null }, label);
 
-    const nav = el('nav', { class: 'nav' },
+    const nav = el('nav', { class: 'nav', 'aria-label': 'Main' },
       link('/', 'Shop', 'shop'),
+      session ? link('/orders.html', 'Orders', 'orders') : null,
       session ? el('a', { href: '/cart.html', class: active === 'cart' ? 'active' : null },
         'Cart ', el('span', { id: 'cart-count', class: 'count', hidden: true }, '0')) : null,
-      session ? link('/orders.html', 'Orders', 'orders') : null,
       isAdmin() ? link('/admin/', 'Admin', 'admin') : null,
     );
-    const right = el('div', { class: 'who' },
+
+    // A plain GET form, so search works from any page; the shop page takes it over.
+    const search = active === 'admin' ? null : el('form', { class: 'site-search', id: 'filters', action: '/', method: 'get', role: 'search' },
+      icon('search'),
+      el('input', { type: 'search', id: 'q', name: 'q', placeholder: 'Search products', maxlength: 64, 'aria-label': 'Search products' }));
+
+    const theme = el('button', { class: 'icon-btn', id: 'theme-toggle', type: 'button', onclick: OFTheme.toggle });
+    const paintToggle = () => {
+      const to = OFTheme.current() === 'dark' ? 'light' : 'dark';
+      theme.replaceChildren(icon(to === 'dark' ? 'moon' : 'sun'));
+      theme.setAttribute('aria-label', `Switch to ${to} theme`);
+      theme.title = `Switch to ${to} theme`;
+    };
+    paintToggle();
+    document.addEventListener('of-theme', paintToggle);
+
+    const right = el('div', { class: 'who' }, theme,
       session
-        ? [el('span', { class: 'muted' }, session.user.name),
-           el('button', { class: 'btn btn-ghost', onclick: logout }, 'Log out')]
-        : el('a', { href: '/login.html', class: 'btn' }, 'Log in'));
+        ? [el('span', { class: 'user-name' }, session.user.name),
+           el('button', { class: 'btn btn-ghost btn-sm', onclick: logout }, 'Log out')]
+        : active === 'login' ? null : el('a', { href: '/login.html', class: 'btn btn-sm' }, 'Log in'));
 
     h.replaceChildren(el('div', { class: 'bar' },
-      el('a', { href: '/', class: 'brand' }, el('span', { class: 'logo' }, 'OF'), 'OrderForge'),
-      nav, right));
+      el('a', { href: '/', class: 'brand' }, el('img', { src: '/favicon.svg', alt: '', width: 32, height: 32 }), 'OrderForge'),
+      search, nav, right));
 
     if (session) cartCount().then(renderCartCount);
     if (!document.querySelector('footer.site-footer')) {
       document.body.append(el('footer', { class: 'site-footer' }, el('div', { class: 'bar' },
-        el('span', {}, '© OrderForge'),
-        el('span', { class: 'muted' }, 'Stock reserved atomically · payments signed · every order tracked'))));
+        el('span', {}, 'OrderForge, an Operating Systems Lab mini project'),
+        el('span', {}, 'Payments use a mock gateway. No real money moves.'))));
     }
     return session;
   }
@@ -229,6 +272,6 @@ const OF = (() => {
   return {
     api, init, loadSession, setSession, user, isAdmin, el, money, fmtDate, qs,
     statusBadge, stockBadge, toast, safeNext, requireLogin, addToCart, renderCartCount,
-    newKey, adminNav, download, isFinal, adminNext, productArt, orderSteps,
+    newKey, adminNav, download, isFinal, adminNext, productArt, orderSteps, icon,
   };
 })();

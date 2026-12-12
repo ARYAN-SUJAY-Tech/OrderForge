@@ -12,6 +12,7 @@
   const form = document.getElementById('editor');
   const errBox = document.getElementById('editor-error');
   const lowOnly = document.getElementById('low-only');
+  const dialog = document.getElementById('editor-dialog');
   let editing = null; // product being edited, or null when adding
 
   const { categories } = await api('GET', '/categories');
@@ -24,7 +25,6 @@
     editing = p;
     document.getElementById('editor-title').textContent = `Edit ${p.sku}`;
     document.getElementById('editor-submit').textContent = 'Save changes';
-    document.getElementById('editor-cancel').hidden = false;
     document.getElementById('stock-field').hidden = true;
     form.elements.sku.value = p.sku;
     form.elements.sku.disabled = true;
@@ -33,7 +33,8 @@
     form.elements.category_id.value = p.category_id;
     form.elements.reorder_level.value = p.reorder_level;
     form.elements.description.value = p.description;
-    form.scrollIntoView({ behavior: 'smooth' });
+    errBox.textContent = '';
+    dialog.showModal();
   }
 
   function resetEditor() {
@@ -42,11 +43,11 @@
     form.elements.sku.disabled = false;
     document.getElementById('editor-title').textContent = 'Add a product';
     document.getElementById('editor-submit').textContent = 'Add product';
-    document.getElementById('editor-cancel').hidden = true;
     document.getElementById('stock-field').hidden = false;
     errBox.textContent = '';
   }
-  document.getElementById('editor-cancel').addEventListener('click', resetEditor);
+  document.getElementById('add-product').addEventListener('click', () => { resetEditor(); dialog.showModal(); });
+  document.getElementById('editor-cancel').addEventListener('click', () => dialog.close());
 
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -69,7 +70,7 @@
         await api('POST', '/admin/products', body);
         toast(`Added ${body.sku}`, 'ok');
       }
-      resetEditor();
+      dialog.close();
       load();
     } catch (e) { errBox.textContent = e.message; }
   });
@@ -97,7 +98,7 @@
   function stockCell(p) {
     const low = p.stock <= p.reorder_level;
     return [low ? el('span', { class: 'badge stock-low' }, p.stock) : String(p.stock),
-      el('div', { class: 'muted' }, `reorder at ${p.reorder_level}`)];
+      el('div', { class: 'muted small' }, `reorder at ${p.reorder_level}`)];
   }
 
   function row(p) {
@@ -113,13 +114,12 @@
     toggle.addEventListener('click', () => setActive(p, !p.active));
 
     return el('tr', { class: p.active ? null : 'inactive' },
-      el('td', {}, p.id),
-      el('td', { class: 'mono' }, p.sku),
-      el('td', {}, p.name, p.active ? null : el('div', { class: 'muted' }, 'deleted')),
+      el('td', {}, el('div', { class: 'item' }, OF.productArt(p, true),
+        el('div', {}, el('strong', {}, p.name), el('div', { class: 'muted mono' }, p.sku, p.active ? null : ' (deleted)')))),
       el('td', {}, p.category),
       el('td', { class: 'num' }, money(p.price_paise)),
       el('td', { class: 'num', dataset: { stockFor: p.id } }, stockCell(p)),
-      el('td', {}, el('div', { class: 'actions' }, delta, reason, apply)),
+      el('td', {}, el('div', { class: 'adjust' }, delta, reason, apply)),
       el('td', {}, el('div', { class: 'actions' }, edit, toggle)));
   }
 

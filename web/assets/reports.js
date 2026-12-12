@@ -25,7 +25,7 @@
     const r = paise / 100;
     if (r >= 1e7) return `₹${(r / 1e7).toFixed(1)}Cr`;
     if (r >= 1e5) return `₹${(r / 1e5).toFixed(1)}L`;
-    if (r >= 1e3) return `₹${(r / 1e3).toFixed(r >= 1e4 ? 0 : 1)}k`;
+    if (r >= 1e3) return `₹${+(r / 1e3).toFixed(1)}k`;
     return `₹${Math.round(r)}`;
   }
 
@@ -62,14 +62,14 @@
     const y = (v) => T + plotH - (v / top) * plotH;
     const slot = plotW / series.length;
     const gap = 2; // surface gap between adjacent bars
-    const barW = Math.max(1, slot - gap);
+    const barW = Math.max(1, Math.min(48, slot - gap));
 
     const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img',
       'aria-label': 'Daily revenue bar chart; the same data is available as a table below' });
 
     // Recessive grid and y-axis labels.
     for (let v = 0; v <= top + 1e-9; v += step) {
-      root.append(svg('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: v === 0 ? 'axis' : 'grid' }));
+      root.append(svg('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: v === 0 ? 'axis' : 'gridline' }));
       const t = svg('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'tick' });
       t.textContent = compact(v);
       root.append(t);
@@ -87,7 +87,7 @@
     // Bars: 4 px rounded top, square at the baseline.
     const tip = el('div', { class: 'chart-tip', role: 'tooltip', hidden: true });
     series.forEach((d, i) => {
-      const x = L + i * slot + gap / 2;
+      const x = L + i * slot + (slot - barW) / 2;
       if (d.revenue_paise > 0) {
         const h = Math.max(2, (d.revenue_paise / top) * plotH);
         const r = Math.min(4, barW / 2, h);
@@ -144,7 +144,7 @@
     document.getElementById('kpis').replaceChildren(
       ...[['Revenue', money(d.totals.revenue_paise)], ['Paid orders', d.totals.orders],
         ['Units sold', d.totals.units], ['Average order', money(avg)]].map(([label, value]) =>
-        el('div', { class: 'card kpi' }, el('div', { class: 'muted' }, label), el('div', { class: 'kpi-value' }, value))));
+        el('div', { class: 'kpi' }, el('div', { class: 'muted' }, label), el('div', { class: 'kpi-value' }, value))));
 
     const series = fillDays(d.daily, days);
     document.getElementById('chart-sub').textContent =
@@ -164,7 +164,7 @@
     table('low', [['Product'], ['Stock', 1], ['Reorder at', 1]],
       d.low_stock.map((p) => el('tr', {},
         el('td', {}, p.name, el('div', { class: 'muted mono' }, p.sku)),
-        el('td', { class: 'num' }, OF.stockBadge(p.stock), ' ', p.stock),
+        el('td', { class: 'num' }, el('span', { class: `badge ${p.stock > 0 ? 'stock-low' : 'stock-out'}` }, p.stock)),
         el('td', { class: 'num' }, p.reorder_level))),
       'Everything is above its reorder level.');
 
@@ -173,7 +173,7 @@
     document.getElementById('inv-kpis').replaceChildren(
       ...[['Products on sale', inv.products], ['Units on hand', (inv.units || 0).toLocaleString('en-IN')],
         ['Stock value', money(inv.value_paise || 0)], ['Low stock', inv.low_stock], ['Out of stock', inv.out_of_stock]]
-        .map(([label, value]) => el('div', { class: 'card kpi' }, el('div', { class: 'muted' }, label),
+        .map(([label, value]) => el('div', { class: 'kpi' }, el('div', { class: 'muted' }, label),
           el('div', { class: 'kpi-value' }, value))));
     table('inv-cats', [['Category'], ['Products', 1], ['Units on hand', 1], ['Stock value', 1], ['Out of stock', 1]],
       inv.by_category.map((r) => el('tr', {}, el('td', {}, r.category), el('td', { class: 'num' }, r.products),

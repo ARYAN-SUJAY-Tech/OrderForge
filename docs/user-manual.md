@@ -20,13 +20,21 @@ The screenshots were taken from a demo database by `scripts/take-screenshots.py`
 
 ## Customers
 
+### Light and dark theme
+
+The moon or sun button at the top right switches between the light and dark themes, on
+every page. Until you choose, the site follows your device's setting. Your choice is
+remembered in that browser.
+
+![The shop in the dark theme](screenshots/15-dark-theme.png)
+
 ### Create an account or log in
 
 Choose **Log in** at the top right.
 
-- **New customers:** use **Create an account**. Your name, email and a password of at
+- **New customers:** choose the **Create account** tab. Your name, email and a password of at
   least 8 characters are all you need, and you are logged in straight away.
-- **Existing customers:** use the **Log in** form. After five wrong passwords in a
+- **Existing customers:** use the **Log in** tab. After five wrong passwords in a
   row, the account is locked for a short time.
 
 ![Log in and create-account forms](screenshots/01-login.png)
@@ -35,9 +43,10 @@ Choose **Log in** at the top right.
 
 The **Shop** page lists every product, 12 per page.
 
-- Choose a category from the buttons under the banner, or from the list next to the
-  search box.
-- Type in the search box to match product names or SKUs.
+- The limited-edition keyboard at the top shows how many are left, live.
+- Choose a category from the tabs above the products.
+- Search from the box at the top of any shop page. It matches product names and SKUs
+  across every category; the tabs then narrow the results.
 - Each card shows the price and stock status: *In stock*, *Only N left* or
   *Out of stock*.
 - Open a product to read its description and choose a quantity.
@@ -116,7 +125,7 @@ Log in with an admin account. An **Admin** link appears in the header.
 
 ### Products (Admin → Products)
 
-- **Add a product:** fill in the SKU, name, price in rupees, category, opening stock,
+- **Add a product:** choose **Add product**, then fill in the SKU, name, price in rupees, category, opening stock,
   reorder level and description. The SKU may contain only capital letters, digits
   and `-`.
 - **Edit:** choose **Edit** on a row, change the fields, then **Save changes**.

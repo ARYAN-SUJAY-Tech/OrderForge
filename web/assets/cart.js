@@ -9,7 +9,7 @@
   function render(cart) {
     OF.renderCartCount(cart.units);
     if (!cart.items.length) {
-      root.replaceChildren(el('div', { class: 'card empty' },
+      root.replaceChildren(el('div', { class: 'empty' },
         el('p', {}, 'Your cart is empty.'), el('a', { href: '/', class: 'btn' }, 'Browse products')));
       return;
     }
@@ -17,15 +17,16 @@
     const rows = cart.items.map((i) => {
       const qty = el('input', { type: 'number', class: 'cart-qty', min: 0, max: 100, value: i.qty, 'aria-label': `Quantity of ${i.name}` });
       qty.addEventListener('change', () => update(i.product_id, parseInt(qty.value, 10)));
-      const remove = el('button', { class: 'btn btn-ghost btn-sm' }, 'Remove');
+      const remove = el('button', { class: 'btn btn-ghost btn-sm', 'aria-label': `Remove ${i.name}` }, 'Remove');
       remove.addEventListener('click', () => update(i.product_id, 0));
       const warn = !i.active ? 'No longer available'
         : i.stock < i.qty ? `Only ${i.stock} in stock` : null;
       return el('tr', {},
-        el('td', {}, el('a', { href: `/product.html?id=${i.product_id}` }, i.name),
-          el('div', { class: 'muted mono' }, i.sku), warn ? el('div', { class: 'error' }, warn) : null),
-        el('td', { class: 'num' }, money(i.price_paise)),
-        el('td', { class: 'num' }, qty),
+        el('td', {}, el('div', { class: 'item' }, OF.productArt(i, true),
+          el('div', {}, el('a', { href: `/product.html?id=${i.product_id}` }, i.name),
+            warn ? el('div', { class: 'error' }, warn) : null))),
+        el('td', { class: 'num unit-price' }, money(i.price_paise)),
+        el('td', {}, qty),
         el('td', { class: 'num' }, money(i.line_total_paise)),
         el('td', {}, remove));
     });
@@ -38,7 +39,7 @@
       el('option', { value: 'tok_duplicate' }, 'Test card: approved, reply sent twice'),
       el('option', { value: 'tok_random' }, 'Test card: random outcome'));
 
-    const checkout = el('button', { class: 'btn' }, 'Place order');
+    const checkout = el('button', { class: 'btn btn-wide' }, 'Place order');
     checkout.addEventListener('click', async () => {
       checkout.disabled = true;
       try {
@@ -56,20 +57,20 @@
       }
     });
 
-    root.replaceChildren(
+    root.replaceChildren(el('div', { class: 'cart-layout' },
       el('div', { class: 'table-wrap' }, el('table', {},
         el('thead', {}, el('tr', {},
-          el('th', {}, 'Product'), el('th', { class: 'num' }, 'Price'), el('th', { class: 'num' }, 'Qty'),
+          el('th', {}, 'Product'), el('th', { class: 'num unit-price' }, 'Price'), el('th', {}, 'Quantity'),
           el('th', { class: 'num' }, 'Total'), el('th', {}, ''))),
         el('tbody', {}, rows))),
-      el('div', { class: 'summary' },
-        el('span', { class: 'muted' }, `${cart.units} item${cart.units === 1 ? '' : 's'}`),
-        el('span', {}, 'Total ', el('strong', {}, money(cart.total_paise)))),
-      el('div', { class: 'summary' },
-        el('label', { class: 'inline' }, 'Pay with', method),
-        checkout),
-      el('p', { class: 'muted right' },
-        'Payments go to a mock gateway. Choose a test card to try each outcome.'));
+      el('section', { class: 'card checkout' },
+        el('h2', {}, 'Summary'),
+        el('div', { class: 'summary' }, el('span', {}, `${cart.units} item${cart.units === 1 ? '' : 's'}`),
+          el('span', {}, money(cart.total_paise))),
+        el('div', { class: 'summary total' }, el('span', {}, 'Total'), el('strong', {}, money(cart.total_paise))),
+        el('label', {}, 'Pay with', method),
+        checkout,
+        el('p', { class: 'muted small' }, 'This is a test gateway. Pick a card to try each outcome; no real money moves.'))));
   }
 
   async function update(productId, qty) {

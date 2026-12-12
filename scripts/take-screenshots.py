@@ -214,13 +214,19 @@ def main():
         b.settle("document.querySelector('#orders table')")
         b.shot(out("07-my-orders.png"))
 
+        b.js("document.getElementById('theme-toggle').click();")
+        b.go(base + "/")
+        b.settle("document.querySelector('.feature') && document.querySelectorAll('#products .card').length > 0")
+        b.shot(out("15-dark-theme.png"), full=False)
+        b.js("document.getElementById('theme-toggle').click();")
+
         b.login_as(base, admin)
         b.go(base + "/admin/")
         b.settle("document.querySelectorAll('#rows tr').length > 0")
-        b.shot(out("08-admin-add-product.png"), full=False)
-        b.js("document.getElementById('rows').closest('table').scrollIntoView(); window.scrollBy(0, -90);")
-        time.sleep(0.5)
         b.shot(out("09-admin-catalogue.png"), full=False)
+        b.js("document.getElementById('add-product').click();")
+        time.sleep(0.5)
+        b.shot(out("08-admin-add-product.png"), full=False)
 
         b.go(base + "/admin/orders.html")
         b.settle("document.querySelectorAll('#rows tr').length > 0")

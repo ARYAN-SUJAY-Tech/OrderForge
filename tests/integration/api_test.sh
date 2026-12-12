@@ -190,6 +190,16 @@ req admin GET '/admin/products?low_stock=1'
 check "low-stock filter" is "$(json "any(p['id'] == $PID for p in d['products'])")" "True"
 req admin DELETE "/admin/products/$PID"
 
+# ---------------------------------------------------------------- inventory report
+echo "inventory report"
+req anon GET '/products?per_page=50'
+SHOP_UNITS=$(json 'sum(p["stock"] for p in d["products"])')
+req admin GET '/admin/reports?days=7'
+check "report has inventory totals" is "$STATUS $(json 'd["inventory"]["products"] > 0 and d["inventory"]["value_paise"] > 0')" "200 True"
+check "units on hand equal the shop's live stock" is "$(json 'd["inventory"]["units"]')" "$SHOP_UNITS"
+check "category rows add up to the totals" \
+    is "$(json 'all(sum(c[k] for c in d["inventory"]["by_category"]) == d["inventory"][k] for k in ("products", "units", "value_paise", "out_of_stock"))')" "True"
+
 # ---------------------------------------------------------------- lockout and logout
 echo "lockout and logout"
 for _ in 1 2 3 4 5; do

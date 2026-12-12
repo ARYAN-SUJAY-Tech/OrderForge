@@ -1,0 +1,2 @@
+'use strict';
+OF.init('');

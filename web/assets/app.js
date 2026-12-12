@@ -76,6 +76,33 @@ const OF = (() => {
     return el('span', { class: 'badge stock-ok' }, 'In stock');
   }
 
+  // Product artwork: the category's illustration on one of six colour tones chosen by
+  // product id, so neighbouring cards differ. Classes only: the site's CSP forbids
+  // inline styles.
+  const ART = { electronics: 'electronics', books: 'books', clothing: 'clothing',
+    home: 'home', sports: 'sports' };
+  function productArt(p, big) {
+    const key = ART[String(p.category || '').toLowerCase().split(/[^a-z]/)[0]] || 'default';
+    return el('div', { class: `thumb tone-${Math.abs(p.id || 0) % 6}${big ? ' thumb-big' : ''}` },
+      el('img', { src: `/assets/img/cat-${key}.svg`, alt: '', width: 96, height: 96 }));
+  }
+
+  // The order's progress along the normal path, for the tracking page.
+  const STEPS = [['placed', 'Placed'], ['payment_pending', 'Payment'], ['paid', 'Paid'],
+    ['packed', 'Packed'], ['shipped', 'Shipped'], ['delivered', 'Delivered']];
+  function orderSteps(status) {
+    if (status === 'cancelled' || status === 'refunded') {
+      return el('div', { class: 'steps-ended' }, statusBadge(status),
+        el('span', { class: 'muted' }, status === 'cancelled'
+          ? 'This order was cancelled and its stock returned. Nothing was charged.'
+          : 'This order was refunded and its stock returned.'));
+    }
+    const at = STEPS.findIndex(([k]) => k === status);
+    return el('ol', { class: 'steps', 'aria-label': 'Order progress' }, STEPS.map(([, label], i) =>
+      el('li', { class: i < at || status === 'delivered' ? 'done' : i === at ? 'now' : null,
+        'aria-current': i === at ? 'step' : null }, el('span', { class: 'dot' }), label)));
+  }
+
   let toastTimer;
   function toast(msg, kind = 'info') {
     let t = document.getElementById('toast');
@@ -153,6 +180,11 @@ const OF = (() => {
       nav, right));
 
     if (session) cartCount().then(renderCartCount);
+    if (!document.querySelector('footer.site-footer')) {
+      document.body.append(el('footer', { class: 'site-footer' }, el('div', { class: 'bar' },
+        el('span', {}, '© OrderForge'),
+        el('span', { class: 'muted' }, 'Stock reserved atomically · payments signed · every order tracked'))));
+    }
     return session;
   }
 
@@ -197,6 +229,6 @@ const OF = (() => {
   return {
     api, init, loadSession, setSession, user, isAdmin, el, money, fmtDate, qs,
     statusBadge, stockBadge, toast, safeNext, requireLogin, addToCart, renderCartCount,
-    newKey, adminNav, download, isFinal, adminNext,
+    newKey, adminNav, download, isFinal, adminNext, productArt, orderSteps,
   };
 })();

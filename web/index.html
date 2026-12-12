@@ -5,11 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OrderForge – Shop</title>
   <link rel="stylesheet" href="/assets/style.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
   <header id="site-header"></header>
   <main>
-    <h1>Shop</h1>
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">OrderForge store</p>
+        <h1>Shop with live stock, secure checkout and tracking</h1>
+        <p class="muted">Stock on this page updates as other customers buy. Every order is tracked from
+          payment to delivery.</p>
+      </div>
+      <ul class="hero-points">
+        <li><strong>Live stock</strong><span>Reserved the moment you check out</span></li>
+        <li><strong>Secure payment</strong><span>Signed messages to the gateway</span></li>
+        <li><strong>Order tracking</strong><span>Every step with a timestamp</span></li>
+      </ul>
+    </section>
+    <nav class="cat-chips" id="cat-chips" aria-label="Categories"></nav>
+    <h2 class="shop-title">All products</h2>
     <form class="toolbar" id="filters">
       <input type="search" id="q" placeholder="Search products or SKU" maxlength="64" aria-label="Search">
       <select id="category" aria-label="Category"><option value="0">All categories</option></select>

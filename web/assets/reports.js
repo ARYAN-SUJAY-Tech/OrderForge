@@ -168,6 +168,19 @@
         el('td', { class: 'num' }, p.reorder_level))),
       'Everything is above its reorder level.');
 
+    const inv = d.inventory || { by_category: [] };
+    lastInventory = inv;
+    document.getElementById('inv-kpis').replaceChildren(
+      ...[['Products on sale', inv.products], ['Units on hand', (inv.units || 0).toLocaleString('en-IN')],
+        ['Stock value', money(inv.value_paise || 0)], ['Low stock', inv.low_stock], ['Out of stock', inv.out_of_stock]]
+        .map(([label, value]) => el('div', { class: 'card kpi' }, el('div', { class: 'muted' }, label),
+          el('div', { class: 'kpi-value' }, value))));
+    table('inv-cats', [['Category'], ['Products', 1], ['Units on hand', 1], ['Stock value', 1], ['Out of stock', 1]],
+      inv.by_category.map((r) => el('tr', {}, el('td', {}, r.category), el('td', { class: 'num' }, r.products),
+        el('td', { class: 'num' }, r.units.toLocaleString('en-IN')), el('td', { class: 'num' }, money(r.value_paise)),
+        el('td', { class: 'num' }, r.out_of_stock))),
+      'No products on sale.');
+
     chips('status-counts', d.order_status,
       ['placed', 'payment_pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded']);
     chips('payment-counts', d.payments,
@@ -201,6 +214,16 @@
       } catch (e) { toast(e.message, 'error'); }
     });
   }
+  // Inventory CSV, built from the live figures already on the page.
+  let lastInventory = null;
+  document.getElementById('export-inventory').addEventListener('click', () => {
+    if (!lastInventory) return;
+    const q = (s) => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    const rows = ['category,products,units_on_hand,stock_value_rupees,out_of_stock',
+      ...lastInventory.by_category.map((r) =>
+        [q(r.category), r.products, r.units, (r.value_paise / 100).toFixed(2), r.out_of_stock].join(','))];
+    OF.download('orderforge-inventory.csv', rows.join('\n') + '\n');
+  });
   daysSel.addEventListener('change', load);
   load();
   health();

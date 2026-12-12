@@ -434,8 +434,13 @@ Query: `days`, 1–366 (default 30). The figures are of-report's latest aggregat
  "daily":[{"day":"2026-11-25","orders":4,"units":9,"revenue_paise":1719100}],
  "totals":{"orders":4,"units":9,"revenue_paise":1719100},
  "top_products":[{"product_id":8,"sku":"BOO-002","name":"The Linux Programming Interface","units":1,"revenue_paise":649900}, …],
- "order_status":[…],"payments":[…],"low_stock":[…]}
+ "order_status":{…},"payments":{…},"low_stock":[…],
+ "inventory":{"products":24,"units":2950,"value_paise":596785000,"out_of_stock":0,"low_stock":0,
+  "by_category":[{"category":"Books","products":5,"units":651,"value_paise":75994900,"out_of_stock":0}, …]}}
 ```
+
+`order_status`, `payments`, `low_stock` and `inventory` are live, not aggregated.
+`inventory` covers products on sale; its value is units on hand at the current price.
 
 ### GET /api/admin/reports/export
 

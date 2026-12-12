@@ -107,6 +107,7 @@
       el('div', { class: 'title-row' },
         el('h1', {}, `Order #${o.id} `, statusBadge(o.status)), actions(o)),
       el('p', { class: 'muted' }, `Placed ${fmtDate(o.created_at)}`, OF.isAdmin() ? ` by ${o.email}` : ''),
+      OF.orderSteps(o.status),
       paymentLine(o),
       el('div', { class: 'table-wrap' }, el('table', {},
         el('thead', {}, el('tr', {}, el('th', {}, 'Product'), el('th', { class: 'num' }, 'Unit price'),

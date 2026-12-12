@@ -148,7 +148,57 @@ void h_admin_reports(ctx_t *c)
         buf_puts(b, "}");
     }
     db_res_free(&r);
-    buf_puts(b, "]}");
+    buf_puts(b, "]");
+
+    /* Live inventory levels: totals and per category, over products on sale. Stock
+     * value is units on hand at the current selling price. */
+    if (db_query(c->db, &r,
+                 "SELECT COUNT(*), COALESCE(SUM(i.stock_on_hand), 0), "
+                 "  COALESCE(SUM(i.stock_on_hand * p.price_paise), 0), "
+                 "  COALESCE(SUM(i.stock_on_hand = 0), 0), "
+                 "  COALESCE(SUM(i.stock_on_hand > 0 AND i.stock_on_hand <= i.reorder_level), 0) "
+                 "FROM products p JOIN inventory i ON i.product_id = p.id WHERE p.active = 1",
+                 "") != 0)
+        goto db_failed;
+    buf_puts(b, ",\"inventory\":{");
+    if (db_fetch(&r) == 1) {
+        buf_json_kv_int(b, "products", db_int(&r, 0));
+        buf_puts(b, ",");
+        buf_json_kv_int(b, "units", db_int(&r, 1));
+        buf_puts(b, ",");
+        buf_json_kv_int(b, "value_paise", db_int(&r, 2));
+        buf_puts(b, ",");
+        buf_json_kv_int(b, "out_of_stock", db_int(&r, 3));
+        buf_puts(b, ",");
+        buf_json_kv_int(b, "low_stock", db_int(&r, 4));
+        buf_puts(b, ",");
+    }
+    db_res_free(&r);
+    if (db_query(c->db, &r,
+                 "SELECT c.name, COUNT(p.id), COALESCE(SUM(i.stock_on_hand), 0), "
+                 "  COALESCE(SUM(i.stock_on_hand * p.price_paise), 0), "
+                 "  COALESCE(SUM(i.stock_on_hand = 0), 0) "
+                 "FROM categories c JOIN products p ON p.category_id = c.id AND p.active = 1 "
+                 "JOIN inventory i ON i.product_id = p.id "
+                 "GROUP BY c.id, c.name ORDER BY c.name",
+                 "") != 0)
+        goto db_failed;
+    buf_puts(b, "\"by_category\":[");
+    for (int n = 0; db_fetch(&r) == 1; n++) {
+        buf_puts(b, n ? ",{" : "{");
+        buf_json_kv_str(b, "category", db_str(&r, 0));
+        buf_puts(b, ",");
+        buf_json_kv_int(b, "products", db_int(&r, 1));
+        buf_puts(b, ",");
+        buf_json_kv_int(b, "units", db_int(&r, 2));
+        buf_puts(b, ",");
+        buf_json_kv_int(b, "value_paise", db_int(&r, 3));
+        buf_puts(b, ",");
+        buf_json_kv_int(b, "out_of_stock", db_int(&r, 4));
+        buf_puts(b, "}");
+    }
+    db_res_free(&r);
+    buf_puts(b, "]}}");
     return;
 
 db_failed:

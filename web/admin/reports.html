@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OrderForge – Admin · Reports</title>
   <link rel="stylesheet" href="/assets/style.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
   <header id="site-header"></header>
@@ -22,6 +23,7 @@
       <button class="btn btn-ghost btn-sm" data-export="top_products">Top products</button>
       <button class="btn btn-ghost btn-sm" data-export="low_stock">Low stock</button>
       <button class="btn btn-ghost btn-sm" data-export="order_status">Order status</button>
+      <button class="btn btn-ghost btn-sm" id="export-inventory">Inventory</button>
     </div>
 
     <p class="muted small" id="generated"></p>
@@ -35,6 +37,12 @@
         <summary>Show as a table</summary>
         <div class="table-wrap"><table id="daily-table"></table></div>
       </details>
+    </section>
+
+    <section class="card section-gap">
+      <h2 class="chart-title">Inventory levels <span class="muted small">(live, from the stock table)</span></h2>
+      <div class="kpis kpis-sm" id="inv-kpis"></div>
+      <div class="table-wrap"><table id="inv-cats"></table></div>
     </section>
 
     <div class="two-col">

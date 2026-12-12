@@ -63,6 +63,19 @@ Browser ─HTTP─▶ Apache httpd ─FastCGI (TCP 127.0.0.1:9000)─▶ of-api 
 | of-ctl | Operator tool: `useradd`, `invariants`, `status`, `metrics`, `stuck`, `reload`, `stop` | MySQL; shared memory (read-only); supervisor pid and status files |
 | of-bench | Load generator and invariant checker | Apache (HTTP), MySQL; shared memory (read-only) |
 
+### The web front end (`web/`)
+
+Plain HTML, CSS and JavaScript served by Apache as static files; there is no build step.
+Every page calls the JSON API under `/api/`.
+
+- **Live updates by polling:** an order page every 2 s, a product page every 3 s, the
+  shop and the admin catalogue every 5 s, the order board every 5 s, and system health
+  every 2 s. The stock refreshes (shop, product, admin catalogue) update only the
+  stock cells, so they never interrupt typing, and they pause while the tab is hidden.
+- **Safe by construction:** all text goes in through `textContent`, never as HTML, and
+  the Content-Security-Policy that Apache sends blocks inline scripts and styles and
+  anything loaded from other sites. Category pictures are SVG files in the repository.
+
 ### Why these IPC mechanisms
 
 | Link | Mechanism | Why |
@@ -765,7 +778,7 @@ raw CSVs and charts in [benchmarks/](benchmarks/). The results that change this 
 | Layer | What runs | Result |
 |---|---|---|
 | Unit | `make test`: 12 programs (phase 5 adds the **rate limiter**: burst, refill, fail-open, exactness across 8 threads and 6 processes) covering config, logger, CRC32, JSON, buffer and parsing, **protocol** (round trip, caps, every truncation), **queue** (FIFO, backpressure, 4×4 threads), **stock** (layout, probing, reserve_all rollback, 16 threads on one hot SKU, 8 processes through named shm), **order state machine** (all 64 edges, actors, final states), **payment messages** (every-byte tampering, forgery, wrong key, replay window and nonce ring), and **WAL** (encoding, every-byte corruption, torn tail truncated, group commit with 8 threads, compaction keeping exactly the in-flight reservations) | Passes in debug, asan, ubsan, tsan and release |
-| Integration | `tests/integration/api_test.sh`: 66 checks through Apache → of-api → of-core, including the admin customer pages (search, detail, lockout and unlock, access control) | 66/66 |
+| Integration | `tests/integration/api_test.sh`: 69 checks through Apache → of-api → of-core, including the admin customer pages (search, detail, lockout and unlock, access control) and the inventory report (equal to the shop's live stock, categories adding up) | 69/69 |
 | Payments and orders | `tests/integration/payment_test.sh` with `conf/test.conf` (4 s TTL): 56 checks | 56/56 |
 | Concurrency | `of-bench oversell` / `scripts/oversell-experiment.sh` | Gate 2 table above |
 | Lifecycle | Restart of-core under a running of-api; SIGTERM drain; core down gives 503 | of-api reconnects by itself; clean drain; shared memory and socket removed |

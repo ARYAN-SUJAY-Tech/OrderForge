@@ -35,11 +35,16 @@ Choose **Log in** at the top right.
 
 The **Shop** page lists every product, 12 per page.
 
+- Choose a category from the buttons under the banner, or from the list next to the
+  search box.
 - Type in the search box to match product names or SKUs.
-- Pick a category to filter the list.
 - Each card shows the price and stock status: *In stock*, *Only N left* or
   *Out of stock*.
 - Open a product to read its description and choose a quantity.
+- **Stock is live.** The shop page refreshes its stock every 5 seconds and a product
+  page every 3 seconds, without reloading. When another customer buys, the badge
+  changes, the quantity limit follows, and the button becomes *Sold out* when nothing
+  is left.
 
 ![The shop page](screenshots/02-shop.png)
 
@@ -88,8 +93,9 @@ No real card details are asked for or stored.
 
 ### Track orders
 
-**Orders** lists every order you have placed. Open one to see its items, total,
-payment status and a **Tracking** timeline of every status change. The page refreshes
+**Orders** lists every order you have placed. Open one to see a progress bar (Placed →
+Payment → Paid → Packed → Shipped → Delivered), its items, total, payment status and a
+**Tracking** timeline of every status change. The page refreshes
 itself every 2 seconds until the order is finished.
 
 ![The orders list](screenshots/07-my-orders.png)
@@ -114,7 +120,7 @@ Log in with an admin account. An **Admin** link appears in the header.
   reorder level and description. The SKU may contain only capital letters, digits
   and `-`.
 - **Edit:** choose **Edit** on a row, change the fields, then **Save changes**.
-- **Delete:** this hides the product from the shop and removes it from every cart.
+- **Delete** (after a confirmation): hides the product from the shop and removes it from every cart.
   Past orders still show it. **Restore** brings it back.
 - **Adjust stock:** enter an amount, then choose a reason.
   - **Restock** adds the amount.
@@ -122,6 +128,8 @@ Log in with an admin account. An **Admin** link appears in the header.
   - Stock can never go below zero.
 - **Show only low-stock products** lists the products at or below their reorder
   level.
+- The **Stock** column refreshes itself every 5 seconds, so sales show up while the
+  page is open.
 
 Every change is recorded in the audit log and the stock ledger.
 
@@ -183,9 +191,12 @@ can log in again without waiting. Unlocking is recorded in the audit log.
   average order value.
 - **Daily revenue chart:** hover over a bar for the day's figures; choose *Show as a
   table* for the numbers.
+- **Inventory levels** (live): products on sale, units on hand, stock value at current
+  prices, low-stock and out-of-stock counts, and the same per category.
 - **Lists:** top products, the low-stock list, and live counts of orders by status and
   payments by outcome.
-- **Export CSV** downloads the latest report files written by of-report.
+- **Export CSV** downloads the latest report files written by of-report, or the live
+  inventory levels.
 - **System health** updates every 2 seconds. It shows:
   - the stock mode;
   - requests, queue depth and busy rejections;

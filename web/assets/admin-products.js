@@ -85,12 +85,19 @@
   }
 
   async function setActive(p, active) {
+    if (!active && !confirm(`Delete ${p.sku}? It is hidden from the shop and removed from every cart; past orders keep it. You can restore it later.`)) return;
     try {
       if (active) await api('PUT', `/admin/products/${p.id}`, { active: true });
       else await api('DELETE', `/admin/products/${p.id}`);
       toast(`${p.sku} ${active ? 'restored' : 'removed from the shop'}`, 'ok');
       load();
     } catch (e) { toast(e.message, 'error'); }
+  }
+
+  function stockCell(p) {
+    const low = p.stock <= p.reorder_level;
+    return [low ? el('span', { class: 'badge stock-low' }, p.stock) : String(p.stock),
+      el('div', { class: 'muted' }, `reorder at ${p.reorder_level}`)];
   }
 
   function row(p) {
@@ -105,15 +112,13 @@
     const toggle = el('button', { class: p.active ? 'btn btn-danger btn-sm' : 'btn btn-sm' }, p.active ? 'Delete' : 'Restore');
     toggle.addEventListener('click', () => setActive(p, !p.active));
 
-    const low = p.stock <= p.reorder_level;
     return el('tr', { class: p.active ? null : 'inactive' },
       el('td', {}, p.id),
       el('td', { class: 'mono' }, p.sku),
       el('td', {}, p.name, p.active ? null : el('div', { class: 'muted' }, 'deleted')),
       el('td', {}, p.category),
       el('td', { class: 'num' }, money(p.price_paise)),
-      el('td', { class: 'num' }, low ? el('span', { class: 'badge stock-low' }, p.stock) : p.stock,
-        el('div', { class: 'muted' }, `reorder at ${p.reorder_level}`)),
+      el('td', { class: 'num', dataset: { stockFor: p.id } }, stockCell(p)),
       el('td', {}, el('div', { class: 'actions' }, delta, reason, apply)),
       el('td', {}, el('div', { class: 'actions' }, edit, toggle)));
   }
@@ -126,4 +131,17 @@
   }
   lowOnly.addEventListener('change', load);
   load();
+
+  // Live stock: every 5 s, update only the stock cells (forms and inputs are left alone,
+  // so typing in a row is never interrupted).
+  setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const { products } = await api('GET', '/admin/products' + (lowOnly.checked ? '?low_stock=1' : ''));
+      for (const p of products) {
+        const cell = document.querySelector(`td[data-stock-for="${p.id}"]`);
+        if (cell && cell.firstChild && cell.firstChild.textContent !== String(p.stock)) cell.replaceChildren(...stockCell(p));
+      }
+    } catch (_) { /* the next refresh retries */ }
+  }, 5000);
 })();

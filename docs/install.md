@@ -35,7 +35,7 @@ On a new Ubuntu 24.04 virtual machine (2 CPUs and 4 GB is enough):
    - log in as `alice@example.com` / `customer123`;
    - add an item, place an order with the "always approved" card, and see it become
      *Paid*.
-5. `tests/integration/api_test.sh` prints `66 passed, 0 failed`.
+5. `tests/integration/api_test.sh` prints `69 passed, 0 failed`.
 
 ## 1. Prerequisites
 
@@ -173,7 +173,7 @@ settings.
 ## 7. Check it works
 
 ```sh
-tests/integration/api_test.sh            # 66 end-to-end checks through Apache
+tests/integration/api_test.sh            # 69 end-to-end checks through Apache
 ./build/debug/of-ctl invariants          # ledger check, plus shared memory vs MySQL
 ./scripts/load-db.sh --yes               # reset afterwards
 ```
